@@ -87,6 +87,7 @@ router.get('/robots.txt', auth.removeExpired, function(req, res, next) {
     r += "Disallow: /revision/\n";
     r += "Disallow: /tag/\n";
     r += "Disallow: /user/\n";
+    r += "Crawl-delay: 10\n";
     r += "\n";
 
     if ( process.env.DEPLOYMENT_ENV !== 'PROD' ){
@@ -96,8 +97,23 @@ router.get('/robots.txt', auth.removeExpired, function(req, res, next) {
         r += "\n";
     }
 
-    r += "User-agent: *\n";
-    r += "Crawl-Delay: 10\n";
+    const blockedBots = [
+        "Sogou web spider",
+        "Sogou inst spider",
+        "Sogou Pic Spider",
+        "Sogou News Spider",
+        "Sogou Orion spider",
+        "Sogou head spider",
+        "New-Sogou-Spider",
+        "Sogou-Test-Spider",
+        "sogou spider",
+        "Sogou",
+        "PetalBot",
+    ];
+    for (const bot of blockedBots) {
+        r += `User-agent: ${bot}\n`;
+    }
+    r += "Disallow: /\n";
 
     res.setHeader('content-type', 'text/plain; charset=UTF-8');
     res.end(r);
